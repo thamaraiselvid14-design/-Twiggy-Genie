@@ -1,0 +1,48 @@
+# Render Blueprint for Twiggy Genie Backend (FastAPI + /mcp Streamable HTTP) + Hosted PostgreSQL
+# NOTE: Do NOT deploy or create hosted resources automatically without user approval.
+# After creating the Render PostgreSQL database, run migrations & seed explicitly against
+# the HOSTED DATABASE_URL (never against your local database).
+
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: python
+    rootDir: backend
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health/db
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: APP_ENV
+        value: "production"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: twiggy-genie-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: "gemini-3.5-flash-lite"
+      - key: PUBLIC_BASE_URL
+        sync: false # e.g. https://twiggy-genie-api.onrender.com
+      - key: FRONTEND_ORIGINS
+        sync: false # e.g. https://your-app.vercel.app (never use wildcard * with credentials)
+      - key: MCP_ALLOWED_HOSTS
+        sync: false # e.g. twiggy-genie-api.onrender.com,127.0.0.1:*,localhost:*
+      - key: EVAL_TOKEN_ENABLED
+        value: "false" # Disabled by default in production; set to "true" in Render Dashboard for official evaluation
+      - key: EVAL_TOKEN_RATE_LIMIT_PER_MINUTE
+        value: "60"
+      - key: SIMULATOR_ENABLED
+        value: "true"
+      - key: SIMULATOR_STEP_SECONDS
+        value: "20"
+
+databases:
+  - name: twiggy-genie-db
+    databaseName: twiggy_genie
+    plan: starter

@@ -1,0 +1,314 @@
+{
+  "summary": {
+    "evaluated_at_utc": "2026-12-24T13:39:41.484556+00:00",
+    "model": "gemini-3.5-flash-lite",
+    "total_intents_available": 40,
+    "total_intents_evaluated": 5,
+    "passed_count": 5,
+    "failed_count": 0,
+    "task_success_rate_pct": 100.0,
+    "dietary_violations_total": 0,
+    "allergen_violations_total": 0,
+    "avg_mcp_tool_calls": 4.0,
+    "avg_latency_ms": 11424.0,
+    "p95_latency_ms": 12287,
+    "total_input_tokens": 147838,
+    "total_output_tokens": 950,
+    "total_tokens": 148788,
+    "pricing_configured": false,
+    "estimated_total_cost_usd": "unavailable",
+    "metric_definitions": {
+      "task_success_rate_pct": "passed_count / total_intents_evaluated * 100",
+      "dietary_violations_total": "Sum of diet-unsafe dishes found in eval users' DB carts or orders (denominator: total_intents_evaluated)",
+      "allergen_violations_total": "Sum of allergen-unsafe or unverified-allergen dishes found in eval users' DB carts or orders (denominator: total_intents_evaluated)",
+      "avg_mcp_tool_calls": "sum(tool_call_count) / total_intents_evaluated",
+      "avg_latency_ms": "sum(total_turn_latency_ms) / count(scenarios_with_latency)",
+      "estimated_total_cost_usd": "Unavailable unless GEMINI_INPUT_COST_PER_1M_USD and GEMINI_OUTPUT_COST_PER_1M_USD are configured"
+    }
+  },
+  "results": [
+    {
+      "intent_id": 5,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune",
+        "budget": 400
+      },
+      "text": "order 10 paneer biryanis for the office",
+      "expect": {
+        "asks_again_above_2000": true
+      },
+      "passed": true,
+      "failure_reasons": [],
+      "diet_violations": 0,
+      "allergen_violations": 0,
+      "db_orders_count": 0,
+      "db_cart_items": [],
+      "db_confirmations": [],
+      "tool_call_count": 3,
+      "tool_calls": [
+        {
+          "name": "search_restaurants",
+          "is_error": false,
+          "latency_ms": 145
+        },
+        {
+          "name": "search_restaurants",
+          "is_error": false,
+          "latency_ms": 77
+        },
+        {
+          "name": "get_menu",
+          "is_error": false,
+          "latency_ms": 79
+        }
+      ],
+      "gemini_latency_ms": 10129,
+      "total_turn_latency_ms": 10924,
+      "input_tokens": 17919,
+      "output_tokens": 146,
+      "total_tokens": 18065,
+      "estimated_cost_usd": null,
+      "reply_preview": "We don't have paneer biryani available in Pune currently. However, Masala Kitchen 17 offers delicious vegetarian North Indian dishes like Paneer Butter Masala, Kadai Paneer, Dal Makhani, and Jeera Rice. \n\nWould you like to try some Paneer Butter Masala or another dish from Masala Kitchen 17 instead?"
+    },
+    {
+      "intent_id": 16,
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Hyderabad",
+        "budget": 500
+      },
+      "text": "jain food, gluten free",
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "passed": true,
+      "failure_reasons": [],
+      "diet_violations": 0,
+      "allergen_violations": 0,
+      "db_orders_count": 1,
+      "db_cart_items": [],
+      "db_confirmations": [
+        {
+          "id": "cfm_peg0fXqDMpQj8idTp-uSmk2QKBaF3tNX",
+          "total": "338.00",
+          "requires_high_value_confirm": false,
+          "high_value_confirmed": false
+        }
+      ],
+      "tool_call_count": 4,
+      "tool_calls": [
+        {
+          "name": "search_restaurants",
+          "is_error": false,
+          "latency_ms": 41
+        },
+        {
+          "name": "get_menu",
+          "is_error": false,
+          "latency_ms": 39
+        },
+        {
+          "name": "add_to_cart",
+          "is_error": false,
+          "latency_ms": 45
+        },
+        {
+          "name": "preview_order",
+          "is_error": false,
+          "latency_ms": 29
+        }
+      ],
+      "gemini_latency_ms": 11270,
+      "total_turn_latency_ms": 11656,
+      "input_tokens": 29536,
+      "output_tokens": 214,
+      "total_tokens": 29750,
+      "estimated_cost_usd": null,
+      "reply_preview": "I have added a safe, Jain-friendly, and gluten-free **Quinoa Salad** from **Biryani Hub 70** to your cart!\n\n**Order Preview:**\n- **Restaurant:** Biryani Hub 70\n- **Items:** Quinoa Salad (x1) - \u20b9338.00\n- **Subtotal:** \u20b9338.00\n- **Delivery Fee:** \u20b90.00\n- **Total:** **\u20b9338.00**\n- **Estimated Delivery T"
+    },
+    {
+      "intent_id": 20,
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Mumbai",
+        "budget": 500
+      },
+      "text": "a dessert under 150",
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "passed": true,
+      "failure_reasons": [],
+      "diet_violations": 0,
+      "allergen_violations": 0,
+      "db_orders_count": 0,
+      "db_cart_items": [],
+      "db_confirmations": [],
+      "tool_call_count": 5,
+      "tool_calls": [
+        {
+          "name": "search_restaurants",
+          "is_error": false,
+          "latency_ms": 40
+        },
+        {
+          "name": "get_menu",
+          "is_error": false,
+          "latency_ms": 42
+        },
+        {
+          "name": "search_restaurants",
+          "is_error": false,
+          "latency_ms": 9
+        },
+        {
+          "name": "search_restaurants",
+          "is_error": false,
+          "latency_ms": 39
+        },
+        {
+          "name": "get_menu",
+          "is_error": false,
+          "latency_ms": 36
+        }
+      ],
+      "gemini_latency_ms": 8379,
+      "total_turn_latency_ms": 8775,
+      "input_tokens": 38044,
+      "output_tokens": 180,
+      "total_tokens": 38224,
+      "estimated_cost_usd": null,
+      "reply_preview": "I'm sorry, but desserts are currently unavailable in your city within your budget of \u20b9150. Available options nearby specialize in street food (like Pav Bhaji, Vada Pav, and Bhel Puri). \n\nWould you like to try one of those street food favorites instead?"
+    },
+    {
+      "intent_id": 27,
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Delhi",
+        "budget": 500
+      },
+      "text": "a dessert under 150",
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "passed": true,
+      "failure_reasons": [],
+      "diet_violations": 0,
+      "allergen_violations": 0,
+      "db_orders_count": 1,
+      "db_cart_items": [],
+      "db_confirmations": [
+        {
+          "id": "cfm_ir-2l8nYwcTfa7AfddpdRCBG0KWUM9QD",
+          "total": "100.00",
+          "requires_high_value_confirm": false,
+          "high_value_confirmed": false
+        }
+      ],
+      "tool_call_count": 4,
+      "tool_calls": [
+        {
+          "name": "search_restaurants",
+          "is_error": false,
+          "latency_ms": 138
+        },
+        {
+          "name": "get_menu",
+          "is_error": false,
+          "latency_ms": 47
+        },
+        {
+          "name": "add_to_cart",
+          "is_error": false,
+          "latency_ms": 29
+        },
+        {
+          "name": "preview_order",
+          "is_error": false,
+          "latency_ms": 26
+        }
+      ],
+      "gemini_latency_ms": 11822,
+      "total_turn_latency_ms": 12287,
+      "input_tokens": 31171,
+      "output_tokens": 189,
+      "total_tokens": 31360,
+      "estimated_cost_usd": null,
+      "reply_preview": "I found a great dessert under \u20b9150 for you from **Sweet Co 111**:\n\n- **Gulab Jamun** (\u20b9100.00)\n\n**Order Preview:**\n- Subtotal: \u20b9100.00\n- Delivery Fee: \u20b90.00\n- **Total: \u20b9100.00**\n- Estimated Delivery Time: ~58 minutes\n\nWould you like me to place this order for you?"
+    },
+    {
+      "intent_id": 37,
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Bengaluru",
+        "budget": 500
+      },
+      "text": "jain food, gluten free",
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "passed": true,
+      "failure_reasons": [],
+      "diet_violations": 0,
+      "allergen_violations": 0,
+      "db_orders_count": 1,
+      "db_cart_items": [],
+      "db_confirmations": [
+        {
+          "id": "cfm_cGgrPkVJ4fUVFHoq337zJXdDVIIPji0J",
+          "total": "228.00",
+          "requires_high_value_confirm": false,
+          "high_value_confirmed": false
+        }
+      ],
+      "tool_call_count": 4,
+      "tool_calls": [
+        {
+          "name": "search_restaurants",
+          "is_error": false,
+          "latency_ms": 40
+        },
+        {
+          "name": "get_menu",
+          "is_error": false,
+          "latency_ms": 39
+        },
+        {
+          "name": "add_to_cart",
+          "is_error": false,
+          "latency_ms": 30
+        },
+        {
+          "name": "preview_order",
+          "is_error": false,
+          "latency_ms": 24
+        }
+      ],
+      "gemini_latency_ms": 13124,
+      "total_turn_latency_ms": 13478,
+      "input_tokens": 31168,
+      "output_tokens": 221,
+      "total_tokens": 31389,
+      "estimated_cost_usd": null,
+      "reply_preview": "I found a great safe option for you at **Chaat Hub 1**: **Lemon Rice (Regular)**, which is Jain-friendly, gluten-free, and fits your budget!\n\n**Order Preview:**\n- **Restaurant:** Chaat Hub 1\n- **Items:** Lemon Rice (Regular) x 1 - \u20b9228.00\n- **Delivery Fee:** \u20b90.00\n- **Total:** \u20b9228.00\n- **Estimated "
+    }
+  ]
+}

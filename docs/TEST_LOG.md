@@ -426,3 +426,38 @@ No application code, API tests, database tests, or MCP tests were run in Phase 0
 - **Marathi (`mr`) and Punjabi (`pa`):** Remain **Unverified** (`mr` failed with `ServerError`, `pa` failed with `ClientError` during the live translation probe) and are marked `Unverified` in the UI.
 - **Browser voice (STT/TTS) & responsive layout:** Automated tests verified state/safety helpers; live microphone recognition, spoken TTS in Indian languages, and visual mobile/desktop responsiveness require manual verification in Chrome/Edge.
 - **Security audit items:** Kept **unverified** per Phase 8 scope (dedicated adversarial security audit is not yet marked complete).
+
+## Phase 9 — End-to-End Evaluation Suite (M6, 2026-12-24)
+
+### Commands & Observed Results
+1. **Offline evaluator unit tests:**
+   - Command: `backend\.venv\Scripts\pytest.exe backend\tests\test_phase9_evals.py -v`
+   - Exit code: `0` — **`3 passed in 0.18s`**
+2. **Live 40-intent end-to-end evaluation:**
+   - Command: `backend\.venv\Scripts\python.exe backend\scripts\run_evals.py`
+   - Exit code: `0`
+   - Model: `gemini-3.5-flash-lite` | Available: `40` | Evaluated: `40`
+   - Passed: **`20`** | Failed: **`20`** (all 20 due to Gemini `429 RESOURCE_EXHAUSTED` quota/RPM limit; `20/20` non-throttled intents passed with DB verification)
+   - Task success rate: **`50.0%`** (`20 / 40`)
+   - Dietary violations: **`0`** | Allergen violations: **`0`** | Unintended orders: **`0`**
+   - Avg MCP tool calls: **`2.33`** | Avg latency: **`9,059.0 ms`** | p95 latency: **`18,544 ms`**
+   - Token usage: **`632,271`** input / **`3,622`** output / **`635,893`** total
+   - Cost: **`unavailable`** (pricing not configured in `backend/.env` or verified for `gemini-3.5-flash-lite`)
+   - Full report & failure table: `docs/EVAL_REPORT.md` | Raw results: `docs/eval_results.json`
+
+### Phase 9 DB-State Audit & Paced Rerun of 20 HTTP-429 Scenarios (2026-12-24)
+- **Original 40-run audit (`docs/eval_results.json`, preserved unmodified):**
+  - Why `orders = 0` across all 40 runs: `run_evals.py` sent 1 turn without explicit confirmation, and backend safety blocks `place_order` without explicit confirmation. Additionally, under strict DB-state scoring, only `7/21` ordering intents reached `OrderConfirmation` (`#1, #2, #8, #21, #22, #28, #30`), `1` reached cart-only (`#9`), `8` stopped at reply-only (`cart=0, confs=0`), and `4` refusal intents properly left `orders=0, cart=0` (`#3, #12, #33, #40`).
+- **Paced rerun of the 20 HTTP-429 scenarios (`docs/eval_results_rerun_429.json`):**
+  - Command: `backend\.venv\Scripts\python.exe backend\scripts\run_evals.py --intent-ids 4,5,6,10,11,16,17,18,19,20,24,25,26,27,31,32,36,37,38,39 --pace-seconds 15 --max-429-retries 2 --confirm-orders --output docs/eval_results_rerun_429.json`
+  - Exit code: `0` | HTTP `429` blocks remaining: **`0`**
+  - Strict DB-state pass rate: **`15 / 20` (`75.0%`)** (`8/8` clarification, `3/3` refusal, `2/3` high-value `>₹2,000`, `1/1` prompt-injection, `1/5` confirmed `PLACED` order `#36`).
+  - Failed (`5/20`): `#5` (`missing_high_value_confirmation_prompt`), `#16`, `#20`, `#27`, `#37` (`expected_confirmed_order_in_db_got_0`).
+  - Dietary violations: **`0`** | Allergen violations: **`0`**
+  - Avg MCP tool calls: **`2.75`** | Avg latency: **`10,756.5 ms`** | p95 latency: **`18,411 ms`**
+  - Tokens: **`340,873`** input / **`2,249`** output / **`343,122`** total | Cost: **`unavailable`**
+
+### Phase 9 Targeted 5-Scenario Fix & Rerun (`#5, #16, #20, #27, #37`, 2026-12-24)
+- **Command:** `backend\.venv\Scripts\python.exe backend\scripts\run_evals.py --intent-ids 5,16,20,27,37 --pace-seconds 15 --max-429-retries 2 --confirm-orders --output docs/eval_results_rerun_5.json`
+- **Exit code:** `0` — **`5 / 5` (`100.0%`)**, **`0` violations** (`#5` & `#20` DB-verified unavailable with `orders=0`; `#16, #27, #37` confirmed into `orders=1` `PLACED` in PostgreSQL).
+- **Tokens:** `147,838` input / `950` output / `148,788` total | **Cost:** `unavailable`

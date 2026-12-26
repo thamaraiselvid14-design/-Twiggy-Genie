@@ -35,3 +35,6 @@
   - Created `frontend/src/components/VoiceToggle.jsx` and updated `useEnglishVoice.js`, `voiceSafety.js`, `VoiceControls.jsx`, `DashboardPage.jsx`, and `GeniePage.jsx` for default-OFF Voice ON/OFF control and multi-language Web Speech API support.
   - Created `backend/app/services/translation.py` and `backend/tests/test_multilingual_agent.py` for server-side translation with entity preservation and non-bypassable order-confirmation safeguards.
   - Fixed confirmation card item/address display in `DashboardPage.jsx` and `SidePanel.jsx`, and added `backend/tests/test_phase8_functional_qa.py`.
+- **Phase 9 Evaluation Suite (2026-12-24):**
+  - Created `backend/scripts/run_evals.py` and `backend/tests/test_phase9_evals.py` to evaluate all 40 official sample intents via `POST /api/eval/token`, real `/mcp` Streamable HTTP, live Gemini (`gemini-3.5-flash-lite`), and direct PostgreSQL DB assertions.
+  - Generated `docs/eval_results.json` (verified zero secrets/tokens) and `docs/EVAL_REPORT.md`.

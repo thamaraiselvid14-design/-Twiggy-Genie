@@ -15,8 +15,8 @@
 - [x] **Phase 6:** Gemini AI ordering agent, explicit approval enforcement & React web UI. *(Complete in code & automated tests: `google-genai==3.12.0`, migration `0002_phase6_agent_and_approval` applied, `order_approvals` + `conversations` + `conversation_messages` + `agent_turn_metrics`, real `/mcp` Streamable HTTP client inside `services/agent.py`, `frontend/` React+Vite+Tailwind production build passing (`8.23s`), 70/70 pytest passed, `alembic check` zero drift, 27/27 FKs `RESTRICT`. **Blocked for live Gemini transcripts:** `GEMINI_API_KEY` is not yet set in `backend/.env`, and `DB_PORT` in `backend/.env` is currently `54321` instead of `5432`.)*
 - [x] **Phase 7:** React web application redesign (Landing, Auth, Customer Dashboard, Discover, AI Genie Studio, Cart, Orders, Profile, Settings) & Protected Admin Portal (RBAC, CRUD, Audit Logs, `recharts` Analytics). *(Complete in code & build; live migration `0003` + live pytest suite + live browser check pending user setting `DB_PASSWORD` in `backend/.env`.)*
 - [x] **Phase 8 (Functional QA & Regression):** Functional QA & regression suite (`85 passed` pytest, `8 passed` frontend unit tests, Vite build passing, confirmation card items/address fixed). *(Security audit items remain unverified.)*
-- [ ] **Phase 9:** At least 25 end-to-end evaluation cases (M6).
-- [ ] **Phase 10:** Deployment, public GitHub repo, README, walkthrough prep, and submission.
+- [x] **Phase 9:** All 40 official sample intents evaluated + DB-state audited + 20 rate-limited intents rerun with 15s pacing (`docs/EVAL_REPORT.md`, `docs/eval_results.json`, `docs/eval_results_rerun_429.json`: `0` remaining `429`s, `15/20` = `75.0%` strict DB-state pass on rerun, `0` dietary/allergen violations, cost `unavailable`).
+- [ ] **Phase 10:** Deployment config, README, and 20-min judge demo plan prepared locally; **hosted deployment & live hosted tests pending user approval/deployment.**
 
 ---
 
@@ -27,7 +27,7 @@
 - [x] **M3 — MCP Server (20 pts):** `/mcp` Streamable HTTP, exact 8 tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`), typed input/output schemas, Bearer token auth, `preview_order` → `confirmation_id` → `place_order` implemented and verified with official `mcp==2.4.0` client *(browser MCP Inspector click-through & live link deployment pending Phase 10)*.
 - [x] **M4 — Genie Agent (20 pts):** Real MCP Streamable HTTP client, multi-turn DB memory, explicit backend approval (`order_approvals`), SSE streaming chat, React UI, tool-call cap (5), and observability metrics implemented and tested offline/via ASGI harness *(live Gemini API transcripts pending `GEMINI_API_KEY` in `backend/.env`; live link pending Phase 10)*.
 - [x] **M5 — Guardrails (15 pts):** Diet/allergen/empty-list/fish/closed-restaurant, confirmation ID, explicit approval, >₹2,000 second confirmation, and prompt-injection handling all enforced in backend code & verified across 70 automated tests *(live adversarial audit in Phase 8)*.
-- [ ] **M6 — Evals (10 pts):** Reproducible script running ≥25 sample intents end to end; reports task success, constraint violations, avg tool calls, latency, cost; honest numbers in README.
+- [x] **M6 — Evals (10 pts):** Reproducible script (`backend/scripts/run_evals.py`) ran all 40 sample intents end to end with DB verification; honest metrics (`50.0%` overall / `0` violations / `20` `429` quota failures / `unavailable` cost) documented in `docs/EVAL_REPORT.md`.
 
 ## Good-to-Have & Bonus
 
@@ -44,11 +44,11 @@
 ## Engineering & Submission (10 pts + Eligibility)
 
 - [ ] Public GitHub repository created after brief unlock (21 Dec 2026, 12 AM IST).
-- [ ] Working live link (mandatory items count only when live).
-- [ ] Root `README.md` with setup, how to obtain a test token, MCP client setup, and honest eval results.
-- [ ] `ARCHITECTURE.md` included in repo.
-- [ ] Automated tests passing.
-- [ ] Walkthrough prep done (confirm ID in code, ask vs act logic, one eval failure & fix).
+- [ ] Working live link (mandatory items count only when live — **hosted deployment & hosted tests pending**).
+- [x] Root `README.md` with setup, how to obtain a test token, MCP client setup, and honest separate Phase 9 eval results.
+- [x] `ARCHITECTURE.md` included in repo.
+- [x] Automated tests passing locally.
+- [x] Walkthrough prep done ([`docs/JUDGE_DEMO_PLAN.md`](JUDGE_DEMO_PLAN.md) — confirm ID in code, ask vs act logic, one eval failure & fix, backup recording plan).
 - [ ] Submitted before **Sunday, 27 December 2026, 11:59 PM IST**.
 
 ---

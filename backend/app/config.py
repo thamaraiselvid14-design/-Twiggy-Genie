@@ -8,7 +8,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy.engine import URL
+from sqlalchemy.engine import URL, make_url
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     frontend_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # PostgreSQL settings (loaded from backend/.env; never hardcode passwords).
+    # Production hosts (e.g. Render) may supply DATABASE_URL instead of discrete DB_* fields.
+    database_url: str = ""
     db_host: str = "localhost"
     db_port: int = 5432
     db_name: str = "twiggy_genie"
@@ -33,6 +35,8 @@ class Settings(BaseSettings):
     secret_key: str = ""
     auth_token_ttl_hours: int = 24
     eval_token_ttl_hours: int = 24
+    eval_token_enabled: bool = True
+    eval_token_rate_limit_per_minute: int = 60
 
     # Gemini AI agent settings (server-side ONLY — never exposed to browser).
     gemini_api_key: str = ""
@@ -67,7 +71,11 @@ settings = Settings()
 
 
 def build_database_url(cfg: Settings = settings) -> URL:
-    """Safely build the SQLAlchemy URL object using URL.create."""
+    """Safely build the SQLAlchemy URL object (supports DATABASE_URL or discrete DB_* fields)."""
+    raw_url = (cfg.database_url or "").strip()
+    if raw_url:
+        parsed = make_url(raw_url)
+        return parsed.set(drivername="postgresql+psycopg")
     return URL.create(
         drivername="postgresql+psycopg",
         username=cfg.db_user,

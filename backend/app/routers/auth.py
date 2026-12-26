@@ -1,8 +1,11 @@
 """Authentication & evaluation-token endpoints (Phase 3)."""
 
+from collections import defaultdict, deque
 from datetime import datetime, timezone
+import threading
+import time
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -28,6 +31,37 @@ from app.security import (
 )
 
 router = APIRouter(prefix="/api", tags=["auth"])
+
+_EVAL_RATE_LOCK = threading.Lock()
+_EVAL_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+
+
+def _enforce_eval_rate_limit(request: Request) -> None:
+    """Protect /api/eval/token against abuse without breaking automated competition evaluators."""
+    if not settings.eval_token_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Evaluation token endpoint is currently disabled.",
+        )
+    limit = int(settings.eval_token_rate_limit_per_minute or 0)
+    if limit <= 0:
+        return
+    client_ip = (
+        request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        or (request.client.host if request.client else "unknown")
+    )
+    now = time.monotonic()
+    cutoff = now - 60.0
+    with _EVAL_RATE_LOCK:
+        bucket = _EVAL_RATE_BUCKETS[client_ip]
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= limit:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many evaluation token requests. Please retry in a minute.",
+            )
+        bucket.append(now)
 
 
 def _to_profile_response(db: Session, user: User) -> ProfileResponse:
@@ -143,9 +177,12 @@ def logout(
 
 @router.post("/eval/token", response_model=EvalTokenResponse)
 def create_eval_token(
-    payload: EvalTokenRequest, db: Session = Depends(get_db)
+    payload: EvalTokenRequest,
+    request: Request,
+    db: Session = Depends(get_db),
 ) -> EvalTokenResponse:
     """Official automated-test endpoint: create a fresh eval user & return `{"token": "..."}`."""
+    _enforce_eval_rate_limit(request)
     try:
         eval_user = User(
             email=None,

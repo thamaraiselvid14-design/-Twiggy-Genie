@@ -33,7 +33,9 @@ SessionLocal = sessionmaker(
 
 
 def _require_password_configured() -> None:
-    """Fail fast with a safe message when DB_PASSWORD has not been configured."""
+    """Fail fast with a safe message when neither DATABASE_URL nor DB_PASSWORD is set."""
+    if (settings.database_url or "").strip():
+        return
     if not settings.db_password or settings.db_password == "CHANGE_ME":
         raise RuntimeError(
             "DB_PASSWORD is not configured. Copy backend/.env.example to backend/.env "
