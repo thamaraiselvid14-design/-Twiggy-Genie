@@ -155,10 +155,11 @@ def health_db() -> dict[str, str | int]:
         ) from exc
 
     if info["select_1"] != 1 or not info["database_matches"]:
+        expected_db = info.get("expected_database", EXPECTED_DATABASE_NAME)
         raise HTTPException(
             status_code=503,
             detail=(
-                f"Connected database check failed: expected '{EXPECTED_DATABASE_NAME}', "
+                f"Connected database check failed: expected '{expected_db}', "
                 f"got '{info['database']}'."
             ),
         )
