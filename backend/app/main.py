@@ -12,6 +12,7 @@ from app.config import settings
 from app.database import EXPECTED_DATABASE_NAME, check_db_connection
 from app.mcp_server import build_mcp_asgi_app, mcp_server
 from app.routers import admin, agent, auth, cart, orders, profile, public, restaurants
+from app.services import agent as agent_service
 from app.services.simulator import simulator
 
 logger = logging.getLogger(__name__)
@@ -57,6 +58,7 @@ app.include_router(restaurants.router)
 app.include_router(cart.router)
 app.include_router(orders.router)
 app.include_router(agent.router)
+agent_service._inprocess_asgi_app = app
 
 
 @app.exception_handler(RuntimeError)

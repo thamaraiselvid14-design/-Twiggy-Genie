@@ -72,6 +72,21 @@ EXPLICIT_CONFIRM_PATTERNS = re.compile(
 # Optional test overrides (never used in production).
 _genai_client_factory: Callable[[], Any] | None = None
 _mcp_http_client_factory: Callable[[str], httpx2.AsyncClient] | None = None
+_inprocess_asgi_app: Any | None = None
+
+
+def _unwrap_exception_types_and_messages(exc: BaseException, depth: int = 0) -> list[str]:
+    """Safely extract nested ExceptionGroup leaf types/redacted messages for server logs."""
+    if depth > 5:
+        return []
+    sub = getattr(exc, "exceptions", None)
+    if sub:
+        items: list[str] = []
+        for child in sub:
+            items.extend(_unwrap_exception_types_and_messages(child, depth + 1))
+        return items
+    msg = _redact_error_text(str(exc))
+    return [f"{type(exc).__name__}: {msg}" if msg else type(exc).__name__]
 
 
 def is_explicit_confirmation(message: str) -> bool:
@@ -200,6 +215,14 @@ def _get_genai_client() -> Any:
 def _make_mcp_http_client(user_bearer_token: str) -> httpx2.AsyncClient:
     if _mcp_http_client_factory is not None:
         return _mcp_http_client_factory(user_bearer_token)
+    if _inprocess_asgi_app is not None:
+        return httpx2.AsyncClient(
+            transport=httpx2.ASGITransport(app=_inprocess_asgi_app),
+            base_url="http://127.0.0.1:8000",
+            headers={"Authorization": f"Bearer {user_bearer_token}"},
+            timeout=settings.gemini_timeout_seconds,
+            trust_env=False,
+        )
     return httpx2.AsyncClient(
         trust_env=False,
         headers={"Authorization": f"Bearer {user_bearer_token}"},
@@ -612,7 +635,12 @@ async def run_agent_turn_stream(
             yield _sse_event("error", {"code": "translation_error", "message": err_msg, "metrics": metrics})
             return
 
-    target_mcp_url = mcp_url or f"{settings.public_base_url.rstrip('/')}/mcp"
+    if mcp_url:
+        target_mcp_url = mcp_url
+    elif _mcp_http_client_factory is None and _inprocess_asgi_app is not None:
+        target_mcp_url = "http://127.0.0.1:8000/mcp"
+    else:
+        target_mcp_url = f"{settings.public_base_url.rstrip('/')}/mcp"
     yield _sse_event("status", {"stage": "connecting_mcp"})
 
     try:
@@ -794,6 +822,12 @@ async def run_agent_turn_stream(
 
     except Exception as exc:
         total_api_failures += 1
+        nested = _unwrap_exception_types_and_messages(exc)
+        logger.warning(
+            "MCP session failed (%s): %s",
+            type(exc).__name__,
+            " | ".join(nested) if nested else "no detail",
+        )
         err_msg = f"Failed to execute MCP session ({type(exc).__name__}). No order was placed."
         db.add(
             ConversationMessage(

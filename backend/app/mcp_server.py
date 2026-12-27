@@ -15,12 +15,14 @@ Key design points (easy to explain in walkthrough):
 from __future__ import annotations
 
 import logging
+import os
 import uuid
 from collections.abc import Callable
 from contextlib import contextmanager
 from datetime import timezone
 from decimal import Decimal
 from typing import Annotated, Literal
+from urllib.parse import urlparse
 
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
@@ -488,13 +490,29 @@ def cancel_order(
 def build_mcp_asgi_app():
     """Return the authenticated Streamable HTTP Starlette app serving exact `/mcp`."""
     allowed_hosts = [h.strip() for h in settings.mcp_allowed_hosts.split(",") if h.strip()]
+
+    # Automatically allow the deployed PUBLIC_BASE_URL host and Render's external hostname
+    # so `/mcp` does not reject production traffic with 421 Invalid Host header.
+    for candidate_url in (settings.public_base_url,):
+        netloc = urlparse((candidate_url or "").strip()).netloc
+        if netloc and netloc not in allowed_hosts:
+            allowed_hosts.append(netloc)
+    render_host = (os.getenv("RENDER_EXTERNAL_HOSTNAME") or "").strip()
+    if render_host and render_host not in allowed_hosts:
+        allowed_hosts.append(render_host)
+
+    allowed_origins = [f"http://{h}" for h in allowed_hosts] + [
+        f"https://{h}" for h in allowed_hosts
+    ]
+    for origin in settings.frontend_origins.split(","):
+        o = origin.strip().rstrip("/")
+        if o and o not in allowed_origins:
+            allowed_origins.append(o)
+
     transport_security = TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
         allowed_hosts=allowed_hosts,
-        allowed_origins=[
-            f"http://{h}" for h in allowed_hosts
-        ]
-        + [f"https://{h}" for h in allowed_hosts],
+        allowed_origins=allowed_origins,
     )
     return mcp_server.streamable_http_app(
         streamable_http_path="/mcp",

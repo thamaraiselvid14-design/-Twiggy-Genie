@@ -61,3 +61,30 @@ def test_eval_token_rate_limit_and_disable_switch(mcp_test_client: TestClient, m
     )
     assert r_limited.status_code == 429
     auth_router._EVAL_RATE_BUCKETS.clear()
+
+
+def test_mcp_allows_render_hostname_and_unwraps_exception_group(monkeypatch) -> None:
+    from app import mcp_server as mcp_mod
+    from app.services import agent as agent_service
+
+    # In-process ASGI app is wired by app.main
+    assert agent_service._inprocess_asgi_app is app
+
+    # RENDER_EXTERNAL_HOSTNAME and PUBLIC_BASE_URL host are allowed in MCP TransportSecurity
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "twiggy-genie-api-ghgl.onrender.com")
+    monkeypatch.setattr(settings, "public_base_url", "https://custom-host.onrender.com")
+    asgi = mcp_mod.build_mcp_asgi_app()
+    assert asgi is not None
+
+    # ExceptionGroup unwrapping redacts secrets & tokens
+    monkeypatch.setattr(settings, "gemini_api_key", "AIzaFakeSecretForRedactionTest123")
+    eg = ExceptionGroup(
+        "outer",
+        [RuntimeError("Failed with Bearer super_secret_token_value and AIzaFakeSecretForRedactionTest123")],
+    )
+    unwrapped = agent_service._unwrap_exception_types_and_messages(eg)
+    assert len(unwrapped) == 1
+    assert "RuntimeError" in unwrapped[0]
+    assert "super_secret_token_value" not in unwrapped[0]
+    assert "AIzaFakeSecretForRedactionTest123" not in unwrapped[0]
+    assert "[REDACTED]" in unwrapped[0]
