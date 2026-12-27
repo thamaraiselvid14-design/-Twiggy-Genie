@@ -95,6 +95,7 @@ class ProfileResponse(BaseModel):
     email: str | None
     full_name: str | None
     is_eval_user: bool
+    role: str = "customer"
     city: str
     address_line: str | None
     lat: float | None

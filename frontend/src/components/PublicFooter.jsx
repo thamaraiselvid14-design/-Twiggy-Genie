@@ -2,8 +2,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Terminal } from 'lucide-react';
 import BrandLogo from './BrandLogo.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useAdminAuth } from '../context/AdminAuthContext.jsx';
 
 export default function PublicFooter() {
+  const { profile } = useAuth();
+  const { isAdminAuthenticated } = useAdminAuth();
+  const canSeeAdminPortal = isAdminAuthenticated || profile?.role === 'admin';
   return (
     <footer className="bg-brand-dark text-stone-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -55,15 +60,17 @@ export default function PublicFooter() {
                 Developer / Evaluation
               </Link>
             </li>
-            <li>
-              <Link
-                to="/admin/login"
-                className="inline-flex items-center gap-1.5 hover:text-white transition"
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-brand-orange" />
-                Admin Portal
-              </Link>
-            </li>
+            {canSeeAdminPortal && (
+              <li>
+                <Link
+                  to={isAdminAuthenticated ? '/admin' : '/admin/login'}
+                  className="inline-flex items-center gap-1.5 hover:text-white transition"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 text-brand-orange" />
+                  Admin Portal
+                </Link>
+              </li>
+            )}
           </ul>
           <p className="mt-4 text-xs text-stone-500">
             Powered by official Twiggy Genie dataset (6 cities, 120 restaurants, 3,000 dishes).

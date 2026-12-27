@@ -11,11 +11,13 @@ import {
   ChevronDown,
   LogOut,
   Settings,
+  ShieldCheck,
 } from 'lucide-react';
 import BrandLogo from './BrandLogo.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import LanguageSelector from './LanguageSelector.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useAdminAuth } from '../context/AdminAuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 
 const PRIMARY_NAV = [
@@ -29,7 +31,9 @@ const PRIMARY_NAV = [
 export default function CustomerLayout({ children, fullWidth = false }) {
   const navigate = useNavigate();
   const { profile, allergens, logout } = useAuth();
+  const { isAdminAuthenticated } = useAdminAuth();
   const { cartCount } = useCart();
+  const canSeeAdminPortal = isAdminAuthenticated || profile?.role === 'admin';
 
   const [bellOpen, setBellOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -181,6 +185,15 @@ export default function CustomerLayout({ children, fullWidth = false }) {
                     >
                       <Settings className="h-3.5 w-3.5" /> Settings
                     </Link>
+                    {canSeeAdminPortal && (
+                      <Link
+                        to={isAdminAuthenticated ? '/admin' : '/admin/login'}
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-brand-orange font-semibold hover:bg-theme-accent-soft"
+                      >
+                        <ShieldCheck className="h-3.5 w-3.5" /> Admin Portal
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={handleLogout}

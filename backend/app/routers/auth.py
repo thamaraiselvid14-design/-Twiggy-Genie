@@ -70,6 +70,7 @@ def _to_profile_response(db: Session, user: User) -> ProfileResponse:
         email=user.email,
         full_name=user.full_name,
         is_eval_user=user.is_eval_user,
+        role=user.role,
         city=user.city,
         address_line=user.address_line,
         lat=user.lat,
